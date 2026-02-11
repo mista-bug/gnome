@@ -22,12 +22,26 @@ func Encrypt(password string, imageData []byte) []byte {
 	return result
 }
 
+func Decrypt(password string, ciphertext []byte) []byte {
+    salt := ciphertext[:16]
+    nonce := ciphertext[16:28]
+    ciphertext = ciphertext[28:]
+	key := deriveKey(password, salt)
+	cipherBlock := generateCipherBlock(key)
+	gcm := generateGCM(cipherBlock)
+	plaintext, err:= gcm.Open(nil,nonce,ciphertext,nil)
+	if err != nil {
+        log.Fatalf("decryption failed:%s", err)
+    }
+
+	return plaintext
+}
+
 func generateSalt() []byte {
 	salt := make([]byte, 16)
 	if _, err := io.ReadFull(rand.Reader, salt); err != nil {
 		return nil
 	}
-
 	return salt
 }
 
@@ -57,5 +71,4 @@ func generateGCM(block cipher.Block) cipher.AEAD {
 		log.Fatalln("generateGCM error")
 	}
 	return gcmBlock
-
 }

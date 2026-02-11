@@ -1,11 +1,14 @@
 /*
 Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-
 */
 package cmd
 
 import (
 	"fmt"
+	"gnome/cmd/helpers"
+	"io/fs"
+	"log"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 )
@@ -14,27 +17,51 @@ import (
 var revealCmd = &cobra.Command{
 	Use:   "reveal",
 	Short: "Reveals the hidden images inside a directory.",
-// 	Long: `A longer description that spans multiple lines and likely contains examples
-// and usage of using your command. For example:
-
-// Cobra is a CLI library for Go that empowers applications.
-// This application is a tool to generate the needed files
-// to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("reveal called")
+		path,err := cmd.Flags().GetString("path")
+		if err != nil {
+			log.Fatalln(err)
+		}
+
+		cmd.Flags().GetString("password")
+		if err != nil {
+			log.Fatalln(err)
+		}
+
+		runReveal(path,password)
 	},
 }
 
 func init() {
 	rootCmd.AddCommand(revealCmd)
+}
 
-	// Here you will define your flags and configuration settings.
+func runReveal(path string, password string)  {
+	fp, err := filepath.Abs(path)
+	if err != nil {
+		log.Fatalf("Error accessing %s: %v\n", path, err)
+	}
 
-	// Cobra supports Persistent Flags which will work for this command
-	// and all subcommands, e.g.:
-	// revealCmd.PersistentFlags().String("foo", "", "A help for foo")
+	fmt.Printf("\n Inputed path: %s \n", path)
+	fmt.Printf("\n Found path: %s \n", fp)
 
-	// Cobra supports local flags which will only run when this command
-	// is called directly, e.g.:
-	// revealCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+	filepath.WalkDir(fp, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			log.Fatalf("\nError accessing %s: %v\n", fp, err)
+			return nil
+		}
+
+		if d.IsDir() {
+			return nil
+		}
+
+		ftype := filepath.Ext(d.Name())
+		if ftype == ".gnome" {
+			gnomePath := filepath.Join(fp, d.Name())
+			helpers.UnpackGnome(gnomePath, password)
+		}
+
+		return nil
+	})
+	
 }

@@ -27,7 +27,7 @@ var hideCmd = &cobra.Command{
 			log.Fatalln(err)
 		}
 
-		process(path,password)
+		runHide(path, password)
 	},
 }
 
@@ -58,7 +58,7 @@ func inspect(path string) (string, []string) {
 		}
 
 		ftype := filepath.Ext(d.Name())
-		if isValidExtension(ftype) {
+		if helpers.IsValidExtension(ftype) {
 			fmt.Printf("%s - %s \n", d.Name(), ftype)
 			imagePath := fmt.Sprintf("%s/%s", fp, d.Name())
 			imagePaths = append(imagePaths, imagePath)
@@ -77,8 +77,7 @@ func inspect(path string) (string, []string) {
 	return fp, imagePaths
 }
 
-
-func process(path string, password string) {
+func runHide(path string, password string) {
 	dirPath, imagePaths := inspect(path)
 	for _, imagePath := range imagePaths {
 
@@ -86,20 +85,11 @@ func process(path string, password string) {
 		if err != nil {
 			log.Fatalf("\nimage processing error %s", err)
 		}
-		
-		encryptedData := helpers.Encrypt(password,imageData)
-		destPath := fmt.Sprintf("%s%s",dirPath,"/output/")
-		helpers.NewGnome(destPath,imagePath,encryptedData)
+
+		encryptedData := helpers.Encrypt(password, imageData)
+		destPath := fmt.Sprintf("%s%s", dirPath, "/output/")
+		helpers.NewGnome(destPath, imagePath, encryptedData)
 	}
 }
 
-func isValidExtension(filetype string) bool {
-	var validExtensions []string
-	validExtensions = []string{".jpg", ".jpeg", ".png"}
-	for _, ext := range validExtensions {
-		if filetype == ext {
-			return true
-		}
-	}
-	return false
-}
+

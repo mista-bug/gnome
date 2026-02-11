@@ -18,6 +18,24 @@ func NewGnome(destPath string, imgPath string, data []byte) {
 	}
 }
 
-// func HandleGnome (gnomePath string) {
-// 	os.ReadFile(gnomePath)
-// }
+func UnpackGnome (gnomePath string, password string) {
+	gnomeCiphertext, err := os.ReadFile(gnomePath)
+	if err != nil {
+		log.Fatalln("handlegnome error")
+	}
+
+	fmt.Printf("Reading: %s\n", gnomePath)
+	plaintext := Decrypt(password, gnomeCiphertext)
+
+}
+
+func IsValidExtension(filetype string) bool {
+	var validExtensions []string
+	validExtensions = []string{".jpg", ".jpeg", ".png"}
+	for _, ext := range validExtensions {
+		if filetype == ext {
+			return true
+		}
+	}
+	return false
+}

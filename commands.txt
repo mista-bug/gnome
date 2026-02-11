@@ -1,0 +1,2 @@
+go build . && ./gnome -p "./test/images" -s "asd" hide
+go build . && ./gnome -p "./test/images/output" -s "asd" reveal
