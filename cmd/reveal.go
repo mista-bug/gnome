@@ -18,7 +18,7 @@ var revealCmd = &cobra.Command{
 	Use:   "reveal",
 	Short: "Reveals the hidden images inside a directory.",
 	Run: func(cmd *cobra.Command, args []string) {
-		path,err := cmd.Flags().GetString("path")
+		path, err := cmd.Flags().GetString("path")
 		if err != nil {
 			log.Fatalln(err)
 		}
@@ -28,7 +28,7 @@ var revealCmd = &cobra.Command{
 			log.Fatalln(err)
 		}
 
-		runReveal(path,password)
+		runReveal(path, password)
 	},
 }
 
@@ -36,14 +36,14 @@ func init() {
 	rootCmd.AddCommand(revealCmd)
 }
 
-func runReveal(path string, password string)  {
+func runReveal(path string, password string) {
 	fp, err := filepath.Abs(path)
 	if err != nil {
 		log.Fatalf("Error accessing %s: %v\n", path, err)
 	}
 
-	fmt.Printf("\n Inputed path: %s \n", path)
-	fmt.Printf("\n Found path: %s \n", fp)
+	// fmt.Printf("\n Inputed path: %s \n", path)
+	// fmt.Printf("\n Found path: %s \n", fp)
 
 	filepath.WalkDir(fp, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -56,6 +56,7 @@ func runReveal(path string, password string)  {
 		}
 
 		ftype := filepath.Ext(d.Name())
+		fmt.Println(ftype)
 		if ftype == ".gnome" {
 			gnomePath := filepath.Join(fp, d.Name())
 			helpers.UnpackGnome(gnomePath, password)
@@ -63,5 +64,5 @@ func runReveal(path string, password string)  {
 
 		return nil
 	})
-	
+
 }

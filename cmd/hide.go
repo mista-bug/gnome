@@ -43,8 +43,8 @@ func inspect(path string) (string, []string) {
 		log.Fatalf("Error accessing %s: %v\n", path, err)
 	}
 
-	fmt.Printf("\n Inputed path: %s \n", path)
-	fmt.Printf("\n Found path: %s \n", fp)
+	// fmt.Printf("\n Inputed path: %s \n", path)
+	// fmt.Printf("\n Found path: %s \n", fp)
 
 	err = filepath.WalkDir(fp, func(path string, d fs.DirEntry, err error) error {
 
@@ -59,7 +59,6 @@ func inspect(path string) (string, []string) {
 
 		ftype := filepath.Ext(d.Name())
 		if helpers.IsValidExtension(ftype) {
-			fmt.Printf("%s - %s \n", d.Name(), ftype)
 			imagePath := fmt.Sprintf("%s/%s", fp, d.Name())
 			imagePaths = append(imagePaths, imagePath)
 			imageCount++
@@ -87,9 +86,6 @@ func runHide(path string, password string) {
 		}
 
 		encryptedData := helpers.Encrypt(password, imageData)
-		destPath := fmt.Sprintf("%s%s", dirPath, "/output/")
-		helpers.NewGnome(destPath, imagePath, encryptedData)
+		helpers.NewGnome(dirPath, imagePath, encryptedData)
 	}
 }
-
-
